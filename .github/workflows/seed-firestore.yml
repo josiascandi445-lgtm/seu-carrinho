@@ -1,0 +1,41 @@
+name: Firebase — dados de demonstração
+
+# Grava (ou remove) o catálogo de demonstração no Firestore. Execução manual.
+# Requer o segredo FIREBASE_SERVICE_ACCOUNT (JSON da conta de serviço). Ver docs/DADOS_DEMO.md.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: O que fazer
+        type: choice
+        options: [seed, remove-demo]
+        default: seed
+
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Instalar firebase-admin
+        run: npm install --no-save --no-package-lock firebase-admin@13
+
+      - name: Executar
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          ACTION: ${{ inputs.action }}
+        run: |
+          set -euo pipefail
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            echo "::error::Falta o segredo FIREBASE_SERVICE_ACCOUNT (ver docs/DADOS_DEMO.md)."
+            exit 1
+          fi
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/service-account.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/service-account.json"
+          node scripts/seed/seed.mjs "$ACTION"
+          rm -f "$RUNNER_TEMP/service-account.json"
