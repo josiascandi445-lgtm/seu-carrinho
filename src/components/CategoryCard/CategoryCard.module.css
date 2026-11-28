@@ -28,7 +28,9 @@
 }
 
 .chip:not(:has(.chipImg)) {
+  height: 44px;
   padding-right: 16px;
+  min-width: 0;
 }
 
 .active {

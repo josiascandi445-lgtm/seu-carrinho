@@ -7,6 +7,4 @@ export const features = {
   storage: on(import.meta.env.VITE_ENABLE_STORAGE, false),
   // Cloud Functions (ações administrativas com privilégios) exigem o plano Blaze.
   functions: on(import.meta.env.VITE_ENABLE_FUNCTIONS, false),
-  // Biblioteca de componentes visível no Perfil.
-  designSystem: on(import.meta.env.VITE_SHOW_DESIGN_SYSTEM, true),
 };

@@ -1,12 +1,11 @@
 import { useState } from 'react';
-import { Bell, Check, CircleHelp, CircleUserRound, Info, Languages, LayoutGrid, Lock, LogOut, CirclePlay, SunMoon } from 'lucide-react';
+import { Bell, Check, CircleHelp, CircleUserRound, Info, Languages, Lock, LogOut, SunMoon } from 'lucide-react';
 import { AppHeader, Avatar, Button, ListGroup, ListRow, Modal } from '../components';
 import { Screen } from '../navigation/Screen';
 import { useNavigation } from '../navigation/NavigationContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { useToast } from '../contexts/ToastContext';
-import { features } from '../config/features';
 import { friendlyError } from '../services/authService';
 import styles from './ProfilePage.module.css';
 
@@ -64,11 +63,7 @@ export default function ProfilePage() {
 
       <ListGroup title="Preferências">
         <ListRow icon={SunMoon} label="Tema" value={THEME_LABEL[mode]} onPress={() => setThemeOpen(true)} />
-        <ListRow icon={CirclePlay} label="Ver introdução" onPress={() => navigation.push('onboarding')} />
         <ListRow icon={Info} label="Sobre o aplicativo" unavailable />
-        {features.designSystem && (
-          <ListRow icon={LayoutGrid} label="Biblioteca de componentes" onPress={() => navigation.push('designSystem')} />
-        )}
       </ListGroup>
 
       <ListGroup title="Suporte">

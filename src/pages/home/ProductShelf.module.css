@@ -1,0 +1,18 @@
+.shelf {
+  display: flex;
+  gap: 14px;
+  margin: 0 -16px;
+  padding: 0 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.shelf::-webkit-scrollbar {
+  display: none;
+}
+
+.item {
+  flex: none;
+  width: 158px;
+}

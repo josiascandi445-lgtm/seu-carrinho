@@ -15,6 +15,10 @@
   border-bottom-color: var(--line);
 }
 
+.start {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
 .side {
   display: flex;
   align-items: center;

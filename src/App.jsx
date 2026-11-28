@@ -2,6 +2,10 @@ import { useEffect, useState } from 'react';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { ToastProvider } from './contexts/ToastContext';
+import { CartProvider, useCart } from './contexts/CartContext';
+import { CatalogProvider } from './contexts/CatalogContext';
+import { ExploreProvider } from './contexts/ExploreContext';
+import { FavoritesProvider } from './contexts/FavoritesContext';
 import { NavigationProvider } from './navigation/NavigationContext';
 import { Navigator } from './navigation/Navigator';
 import { LoadingScreen, SplashScreen } from './components';
@@ -15,6 +19,28 @@ import { runBackHandlers } from './services/backButton';
 import { KEYS, getItem, setItem } from './services/storage';
 
 const MIN_SPLASH_MS = 1600;
+
+// A aplicação principal: dados da loja, favoritos, carrinho e navegação
+function MainNavigator() {
+  const cart = useCart();
+  return <Navigator badges={{ cart: cart.count }} />;
+}
+
+function Main() {
+  return (
+    <CatalogProvider>
+      <FavoritesProvider>
+        <CartProvider>
+          <ExploreProvider>
+            <NavigationProvider>
+              <MainNavigator />
+            </NavigationProvider>
+          </ExploreProvider>
+        </CartProvider>
+      </FavoritesProvider>
+    </CatalogProvider>
+  );
+}
 
 // Decide o que mostrar: splash → introdução (1.ª vez) → autenticação → conclusão de perfil → aplicação.
 function Root() {
@@ -44,19 +70,11 @@ function Root() {
     if (auth.profileStatus === 'loading' || auth.profileStatus === 'idle') return <LoadingScreen />;
     if (auth.profileStatus === 'error') return <ProfileLoadError />;
     if (!auth.profile) return <CompleteProfilePage />;
-    return (
-      <NavigationProvider>
-        <Navigator badges={{ cart: 0 }} />
-      </NavigationProvider>
-    );
+    return <Main />;
   }
 
   if (auth.guest) {
-    return (
-      <NavigationProvider>
-        <Navigator badges={{ cart: 0 }} />
-      </NavigationProvider>
-    );
+    return <Main />;
   }
 
   return <AuthFlow />;

@@ -20,10 +20,14 @@ Em **Authentication → Settings → Authorized domains** adiciona o domínio on
 2. Separador **Rules** → apaga o conteúdo → cola o conteúdo de `firestore.rules` (na raiz do projeto) → **Publish**.
    Sem este passo, o perfil não grava (a app mostra "Sem permissão. As regras do Firestore podem ainda não estar publicadas.").
 
+**Sempre que o `firestore.rules` mudar numa nova versão, volta a colar e publicar.** Na etapa 3 foram acrescentadas as regras do catálogo e dos favoritos.
+
 O que as regras fazem hoje:
 - Cada utilizador só lê e escreve o **seu** documento `users/{uid}`.
 - O cliente só pode criar o perfil com `role: "customer"` e nunca consegue alterar o `role`, o `uid` nem o `email`.
 - Só os campos previstos são aceites e são validados (nome 3–80 caracteres, foto ≤ 120 KB, etc.).
+- `categories`, `products` (só publicados), `settings/home` e `reviews`: leitura pública, escrita fechada.
+- `favorites/{uid}`: só o próprio utilizador (lista de ids, máx. 200).
 - Todas as outras coleções ficam **fechadas** até serem abertas nas etapas seguintes.
 
 ## 4. Ligar a app ao projeto
@@ -58,14 +62,18 @@ Coleção `users`, documento `{uid}`:
 | `profileCompleted` | boolean | `true` depois da etapa de conclusão |
 | `createdAt`, `updatedAt` | timestamp | definidos pelo servidor |
 
-## 6. Spark → Blaze
+## 6. Catálogo
+Para gravar os produtos de demonstração no Firestore (workflow do GitHub), ver `docs/DADOS_DEMO.md`.
+
+## 7. Spark → Blaze
 - A **foto de perfil** fica no próprio documento (≈ 20–40 KB). Com o Blaze, passará para o Firebase Storage sem mudar o resto da app.
 - **Storage** e **Cloud Functions** só serão necessários para upload de imagens de produtos e gestão segura de administradores (etapa 5).
 
-## 7. Problemas comuns
+## 8. Problemas comuns
 | Sintoma | Causa provável |
 |---|---|
 | "O Firebase ainda não está configurado" | Variáveis `VITE_FIREBASE_*` em falta no build |
 | "O início de sessão por email ainda não foi ativado" | Passo 2 por fazer |
 | "Sem permissão…" ao concluir o perfil | Regras do passo 3 por publicar |
+| Loja vazia ou "Não foi possível carregar a loja" | Regras por publicar, ou catálogo ainda não gravado (`docs/DADOS_DEMO.md`) |
 | Erro de domínio não autorizado | Adiciona o domínio em Authorized domains (passo 2) |

@@ -1,0 +1,42 @@
+.hello {
+  min-width: 0;
+}
+
+.greeting {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.sub {
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.banner {
+  margin-top: 16px;
+}
+
+.chips,
+.chipsSkeleton {
+  display: flex;
+  gap: 10px;
+  margin: 0 -16px;
+  padding: 0 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.chips::-webkit-scrollbar {
+  display: none;
+}
+
+.chipsSkeleton {
+  margin-top: 28px;
+  margin-bottom: 24px;
+}
+
+.more {
+  margin-top: 28px;
+}

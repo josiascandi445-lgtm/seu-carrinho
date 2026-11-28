@@ -3,8 +3,8 @@
 Aplicativo mobile de compras (React + Vite + Capacitor + Firebase), criado pela **Bug Shop** como demonstração comercial.
 Moeda: Kz · Idioma: Português · Identidade: verde-lima, branco suave, carvão.
 
-> **Estado: etapa 2 de 6 (arranque e autenticação).** Splash, introdução, login, registo, recuperação de palavra-passe e perfil já funcionam.
-> Produtos reais, carrinho, checkout e painel admin chegam nas próximas etapas.
+> **Estado: etapa 3 de 6 (loja).** Home, Explorar, detalhes do produto, favoritos e carrinho funcionam com dados de demonstração.
+> Checkout demonstrativo, pedidos, notificações, avaliações e painel admin chegam nas próximas etapas.
 > Ver `docs/ARQUITETURA.md` para decisões e limitações.
 
 ## Requisitos
@@ -42,6 +42,7 @@ e o Cloudflare Pages publica a versão web. Guia completo, variáveis, assinatur
 ## Configuração
 
 Firebase: ver **`docs/FIREBASE.md`** (ativar o login, publicar `firestore.rules`, variáveis).
+Catálogo de demonstração e como gravá-lo no Firestore: **`docs/DADOS_DEMO.md`**.
 
 Copia `.env.example` para `.env.local`. As variáveis `VITE_FIREBASE_*` são a configuração **pública** do Firebase.
 Nunca coloques service accounts nem chaves privadas no repositório (o `.gitignore` já bloqueia os padrões comuns).
@@ -55,17 +56,14 @@ src/
   admin/        área administrativa (etapa 5), separada da área do cliente
   components/   componentes reutilizáveis (um por pasta: .jsx + .module.css)
   config/       identidade da app e interruptores de funcionalidades (Spark/Blaze)
-  contexts/     tema, notificações curtas (toasts) e autenticação
+  contexts/     tema, toasts, autenticação, catálogo, carrinho, favoritos e filtros do Explorar
+  data/         catálogo de demonstração (partilhado com o script de seed)
   firebase/     configuração e inicialização preguiçosa do Firebase
   hooks/        hooks (teclado)
   navigation/   navegação própria por separadores e pilhas, transições, Screen
-  pages/        ecrãs da área do cliente (auth/, onboarding/, dev/ biblioteca de componentes)
+  pages/        ecrãs da área do cliente (home/, explore/, auth/, onboarding/)
   services/     Capacitor (barras do sistema, splash, voltar), tátil, proteções mobile
   styles/       tokens de design, base, animações
   utils/        formatação (Kz) e utilitários
 assets/         ícone e splash de origem (para @capacitor/assets)
 ```
-
-## Biblioteca de componentes
-
-Perfil → *Biblioteca de componentes* mostra todos os componentes com dados fictícios. Desliga com `VITE_SHOW_DESIGN_SYSTEM=false`.

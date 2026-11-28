@@ -9,11 +9,13 @@ import { discountPercent, formatKz } from '../../utils/format';
 import { haptics } from '../../services/haptics';
 import styles from './ProductCard.module.css';
 
-// product: { id, name, price, salePrice?, image?, rating?, reviewCount?, categoryName? }
+// product: { id, name, price, salePrice?, images?: [url], rating?, reviewCount?, categoryName?, stock? }
 export const ProductCard = memo(function ProductCard({ product, isFavorite = false, onPress, onToggleFavorite, className }) {
-  const { name, price, salePrice, image, rating, reviewCount, categoryName } = product;
+  const { name, price, salePrice, rating, reviewCount, categoryName } = product;
+  const image = product.image ?? product.images?.[0];
   const percent = discountPercent(price, salePrice);
   const finalPrice = percent > 0 ? salePrice : price;
+  const soldOut = product.stock === 0;
 
   return (
     <article className={cx(styles.card, className)}>
@@ -25,7 +27,11 @@ export const ProductCard = memo(function ProductCard({ product, isFavorite = fal
       >
         <div className={styles.media}>
           <ProductImage src={image} alt="" ratio="1 / 1.08" />
-          {percent > 0 && <Badge className={styles.discount}>-{percent}%</Badge>}
+          {soldOut ? (
+            <Badge tone="ink" className={styles.discount}>Esgotado</Badge>
+          ) : (
+            percent > 0 && <Badge className={styles.discount}>-{percent}%</Badge>
+          )}
         </div>
         <div className={styles.info}>
           {categoryName && <span className={styles.category}>{categoryName}</span>}

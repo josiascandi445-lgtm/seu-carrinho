@@ -14,7 +14,6 @@ export const routes = {
   cart: { component: CartPage, tabBar: true },
   profile: { component: ProfilePage, tabBar: true },
 
+  product: { component: lazy(() => import('../pages/ProductPage')), tabBar: false },
   editProfile: { component: lazy(() => import('../pages/EditProfilePage')), tabBar: false },
-  onboarding: { component: lazy(() => import('../pages/onboarding/OnboardingRoute')), tabBar: false },
-  designSystem: { component: lazy(() => import('../pages/dev/DesignSystemPage')), tabBar: false },
 };

@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Regras do Firestore — etapa 2 (utilizadores).
+// Regras do Firestore — etapas 2 e 3 (utilizadores, catálogo, favoritos).
 // Princípio: tudo negado por defeito; cada coleção é aberta explicitamente e com validação no servidor.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -48,6 +48,41 @@ service cloud.firestore {
         && request.resource.data.email == resource.data.email
         && request.resource.data.createdAt == resource.data.createdAt;
 
+      allow delete: if false;
+    }
+
+    // Catálogo: leitura pública (inclui visitantes), escrita só fora da app (seed/admin, etapa 5).
+    match /categories/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Só produtos publicados são legíveis (as consultas têm de filtrar por published == true).
+    match /products/{id} {
+      allow read: if resource.data.published == true;
+      allow write: if false;
+    }
+
+    // Apenas o documento da Home (banners) é público.
+    match /settings/{id} {
+      allow read: if id == 'home';
+      allow write: if false;
+    }
+
+    // Avaliações: leitura pública; criar/moderar chega na etapa 4/5 (por agora nada é escrito pela app).
+    match /reviews/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Favoritos: um documento por utilizador, só ele lê e escreve.
+    match /favorites/{uid} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['productIds', 'updatedAt'])
+        && request.resource.data.productIds is list
+        && request.resource.data.productIds.size() <= 200
+        && request.resource.data.updatedAt == request.time;
       allow delete: if false;
     }
 

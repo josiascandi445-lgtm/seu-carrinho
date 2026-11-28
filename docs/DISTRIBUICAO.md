@@ -62,7 +62,7 @@ pública por desenho (a segurança está nas regras do Firestore), por isso são
 | `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID` | Configuração do projeto Firebase (Consola → Definições do projeto → As tuas apps) |
 | `VITE_ENABLE_STORAGE` | `false` no plano Spark; `true` só com Blaze |
 | `VITE_ENABLE_FUNCTIONS` | `false` no plano Spark; `true` só com Blaze |
-| `VITE_SHOW_DESIGN_SYSTEM` | `true`/`false`: mostra a Biblioteca de componentes no Perfil |
+| `FIREBASE_SERVICE_ACCOUNT` (**segredo**) | Só para o workflow "Firebase — dados de demonstração"; apaga-o depois de gravar os dados (`docs/DADOS_DEMO.md`) |
 | `ANDROID_VERSION_CODE_OFFSET` | (opcional) número somado ao `versionCode` |
 | `IOS_BUILD_OFFSET` | (opcional) número somado ao número de build iOS |
 

@@ -21,3 +21,7 @@ export { CartItem } from './CartItem/CartItem';
 export { BottomNavigation } from './BottomNavigation/BottomNavigation';
 export { Avatar } from './Avatar/Avatar';
 export { SplashScreen } from './SplashScreen/SplashScreen';
+export { Switch } from './Switch/Switch';
+export { SizePicker, ColorPicker } from './OptionPicker/OptionPicker';
+export { SectionHeader } from './SectionHeader/SectionHeader';
+export { ProductGrid, ProductGridSkeleton } from './ProductGrid/ProductGrid';

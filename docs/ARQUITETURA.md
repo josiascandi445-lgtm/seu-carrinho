@@ -1,4 +1,4 @@
-# Arquitetura — etapas 1 e 2
+# Arquitetura — etapas 1 a 3
 
 ## Roteiro
 1. **Base** (esta etapa): estrutura, tema, componentes, navegação, comportamento mobile, Capacitor.
@@ -19,6 +19,20 @@
   precisem de conta (pedidos, avaliações) pedirão login nas etapas seguintes.
 - **Segurança:** as regras do Firestore (`firestore.rules`) impedem alterar `role`, `uid` e `email` e fecham todas as outras coleções.
   O papel de administrador nunca é decidido no frontend.
+
+## Loja (etapa 3)
+- **Catálogo:** `CatalogContext` carrega uma vez as coleções `categories` e `products` (só `published == true`) e `settings/home`
+  (3 leituras por sessão; a cache local do Firestore reduz ainda mais). Pesquisa (sem acentos), filtros, ordenação e as secções da Home
+  (promoções, populares, novidades, recomendados) são calculados no dispositivo. Sem Firebase configurado usa o catálogo de demonstração.
+  Para catálogos grandes será preciso paginar; está fora do âmbito desta demonstração.
+- **Home:** saudação, banners (deslize), categorias, secções e esqueletos de carregamento. **Explorar:** pesquisa, chips de categoria,
+  cartões coloridos, folha de filtros (ordem, preço em Kz, só promoções). A Home abre o Explorar já filtrado (`ExploreContext`).
+- **Produto:** galeria, preço e promoção, avaliações, loja, disponibilidade, tamanho e cor (a cor muda a imagem), quantidade e favorito.
+  "Adicionar ao carrinho" exige tamanho quando o produto o tem.
+- **Carrinho:** guardado no dispositivo (Preferences), só com `productId/tamanho/cor/quantidade`; preços e stock vêm sempre do catálogo.
+  Subtotal, descontos demonstrativos e total. **Favoritos:** locais por utilizador e sincronizados em `favorites/{uid}` com sessão iniciada
+  (os do visitante juntam-se aos da conta ao entrar).
+- **Regras:** catálogo e avaliações de leitura pública; escrita fechada (seed/admin fora da app); favoritos só do próprio utilizador.
 
 ## Navegação
 Sem react-router nem histórico do navegador. Cinco separadores, cada um com a sua pilha de ecrãs
@@ -57,7 +71,9 @@ A interface é sempre empacotada dentro da app (sem `server.url`).
   Capacitor e os ícones simulados. Falta testar `npm run build`, o Capacitor e a app num telemóvel real.
 - Pastas `android/` e `ios/` ainda não existem (criam-se com `cap add`).
 - Cor dos ícones da barra de estado (`SystemBars.setStyle`) e comportamento do teclado precisam de confirmação em dispositivo.
-- Ainda sem produtos no Firestore, carrinho, checkout, avaliações ou admin.
-- Autenticação e perfil foram testados no browser contra um Firebase **simulado**; falta testar com o projeto Firebase real e num telemóvel.
+- Checkout, pedidos, notificações, escrita/moderação de avaliações e admin ainda não existem (o sino da Home e "Finalizar compra" estão sinalizados como indisponíveis).
+- Os produtos de demonstração usam ilustrações; o contador de visualizações para o painel admin chega com a etapa 5.
+- Autenticação, perfil e loja foram testados no browser contra um Firebase **simulado**; falta testar com o projeto Firebase real e num telemóvel.
+- O workflow de seed (`seed-firestore.yml`) foi validado só em sintaxe e em modo `--dry-run`; ainda não correu contra o Firebase real.
 - Sem verificação de email nem início de sessão com Google/Apple (não pedidos).
 - iOS só compila num Mac com Xcode; nada foi testado em iOS.

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { cx } from '../../utils/cx';
 import { haptics } from '../../services/haptics';
@@ -14,8 +15,18 @@ export function SearchBar({
   asButton = false,
   onPress,
   autoFocus = false,
+  focusSignal = 0,
   className,
 }) {
+  const inputRef = useRef(null);
+
+  // Pedido externo para focar (ex.: tocar na barra da Home abre o Explorar com o teclado)
+  useEffect(() => {
+    if (!focusSignal) return undefined;
+    const timer = window.setTimeout(() => inputRef.current?.focus(), 150);
+    return () => window.clearTimeout(timer);
+  }, [focusSignal]);
+
   return (
     <div className={cx(styles.bar, className)} role="search">
       {asButton ? (
@@ -34,6 +45,7 @@ export function SearchBar({
         >
           <Search size={20} strokeWidth={1.8} aria-hidden="true" />
           <input
+            ref={inputRef}
             type="search"
             className={styles.input}
             value={value}

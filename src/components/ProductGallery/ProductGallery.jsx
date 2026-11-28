@@ -1,10 +1,10 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ProductImage } from '../ProductImage/ProductImage';
 import { cx } from '../../utils/cx';
 import styles from './ProductGallery.module.css';
 
 // Galeria com deslize horizontal (scroll-snap) e indicadores. Sem ampliação nem arrastar imagem.
-export function ProductGallery({ images = [], alt = '', className }) {
+export function ProductGallery({ images = [], alt = '', activeIndex, className }) {
   const trackRef = useRef(null);
   const [index, setIndex] = useState(0);
   const slides = images.length ? images : [null];
@@ -15,6 +15,13 @@ export function ProductGallery({ images = [], alt = '', className }) {
     const next = Math.round(el.scrollLeft / el.clientWidth);
     setIndex((prev) => (prev === next ? prev : next));
   };
+
+  // Permite a quem usa o componente pedir uma imagem (ex.: ao escolher uma cor)
+  useEffect(() => {
+    const el = trackRef.current;
+    if (activeIndex == null || !el || !el.clientWidth) return;
+    if (Math.round(el.scrollLeft / el.clientWidth) !== activeIndex) el.scrollTo({ left: activeIndex * el.clientWidth, behavior: 'smooth' });
+  }, [activeIndex]);
 
   const goTo = (i) => {
     const el = trackRef.current;
