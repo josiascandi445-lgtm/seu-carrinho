@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { Trash2 } from 'lucide-react';
-import { AppHeader, Button, CartItem, EmptyState, LoadingScreen } from '../components';
+import { AppHeader, Button, CartItem, EmptyState, LoadingScreen, Modal } from '../components';
 import { Screen } from '../navigation/Screen';
 import { useNavigation } from '../navigation/NavigationContext';
+import { useAuth } from '../contexts/AuthContext';
 import { useCart } from '../contexts/CartContext';
 import { useCatalog } from '../contexts/CatalogContext';
 import { useToast } from '../contexts/ToastContext';
@@ -14,6 +16,8 @@ export default function CartPage() {
   const cart = useCart();
   const catalog = useCatalog();
   const toast = useToast();
+  const auth = useAuth();
+  const [loginPrompt, setLoginPrompt] = useState(false);
 
   // Junta cada linha do carrinho ao produto atual do catálogo (preços e stock sempre atualizados)
   const lines = cart.items.map((line) => ({ line, product: catalog.getProduct(line.productId) }));
@@ -27,6 +31,12 @@ export default function CartPage() {
   const remove = (key) => {
     cart.removeItem(key);
     toast.show('Produto removido do carrinho', { duration: 1800 });
+  };
+
+  // Visitantes precisam de conta para registar pedidos (exceto no modo de demonstração local, sem Firebase)
+  const goCheckout = () => {
+    if (auth.status === 'signedIn' || auth.status === 'unconfigured') navigation.push('checkout');
+    else setLoginPrompt(true);
   };
 
   const toItem = ({ line, product }) => {
@@ -104,10 +114,18 @@ export default function CartPage() {
         </section>
       )}
 
-      <Button fullWidth size="lg" disabled className={styles.checkout}>
+      <Button fullWidth size="lg" disabled={active.length === 0} className={styles.checkout} onClick={goCheckout}>
         Finalizar compra
       </Button>
-      <p className={styles.note}>O checkout demonstrativo chega na próxima atualização.</p>
+      <p className={styles.note}>Checkout demonstrativo: nenhum pagamento real é processado.</p>
+
+      <Modal open={loginPrompt} onClose={() => setLoginPrompt(false)} title="Inicia sessão para finalizar" variant="dialog">
+        <p className={styles.promptText}>Precisas de uma conta para registar o teu pedido demonstrativo. O teu carrinho fica guardado.</p>
+        <div className={styles.promptActions}>
+          <Button size="sm" variant="soft" onClick={() => setLoginPrompt(false)}>Agora não</Button>
+          <Button size="sm" onClick={() => { setLoginPrompt(false); auth.leaveGuest(); }}>Entrar ou criar conta</Button>
+        </div>
+      </Modal>
     </Screen>
   );
 }

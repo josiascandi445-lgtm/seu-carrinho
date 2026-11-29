@@ -1,0 +1,106 @@
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  animation: rise 320ms var(--ease-out) both;
+}
+
+.heading {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.hint {
+  margin-top: -8px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--r-m);
+  background: var(--surface);
+}
+
+.cardTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.address {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.divider {
+  height: 1px;
+  background: var(--line);
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.option {
+  --press-scale: 0.99;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border-radius: var(--r-m);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1.5px transparent;
+  text-align: left;
+  transition: box-shadow 160ms, background-color 160ms;
+}
+
+.optionOn {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 2px var(--accent-press);
+}
+
+.optionIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.optionOn .optionIcon {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.optionText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.optionText small {
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.optionFee {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.accept {
+  padding: 4px 16px;
+  border-radius: var(--r-m);
+  background: var(--surface);
+}

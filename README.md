@@ -3,8 +3,8 @@
 Aplicativo mobile de compras (React + Vite + Capacitor + Firebase), criado pela **Bug Shop** como demonstração comercial.
 Moeda: Kz · Idioma: Português · Identidade: verde-lima, branco suave, carvão.
 
-> **Estado: etapa 3 de 6 (loja).** Home, Explorar, detalhes do produto, favoritos e carrinho funcionam com dados de demonstração.
-> Checkout demonstrativo, pedidos, notificações, avaliações e painel admin chegam nas próximas etapas.
+> **Estado: etapa 4 de 6 (compra).** Checkout demonstrativo, pedidos, notificações, avaliações e moradas funcionam.
+> Falta o painel administrativo (etapa 5) e as regras/documentação finais (etapa 6).
 > Ver `docs/ARQUITETURA.md` para decisões e limitações.
 
 ## Requisitos
@@ -61,7 +61,7 @@ src/
   firebase/     configuração e inicialização preguiçosa do Firebase
   hooks/        hooks (teclado)
   navigation/   navegação própria por separadores e pilhas, transições, Screen
-  pages/        ecrãs da área do cliente (home/, explore/, auth/, onboarding/)
+  pages/        ecrãs da área do cliente (home/, explore/, auth/, onboarding/, checkout/, product/)
   services/     Capacitor (barras do sistema, splash, voltar), tátil, proteções mobile
   styles/       tokens de design, base, animações
   utils/        formatação (Kz) e utilitários

@@ -230,3 +230,39 @@
   flex: 1;
   max-width: 230px;
 }
+
+.rate {
+  margin-bottom: 14px;
+}
+
+.reviewer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mine {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.reviewPhoto {
+  width: 96px;
+  height: 96px;
+  margin-top: 6px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.more {
+  display: block;
+  margin: 14px auto 0;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--accent-press);
+  text-underline-offset: 3px;
+}

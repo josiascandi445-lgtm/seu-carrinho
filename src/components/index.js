@@ -25,3 +25,5 @@ export { Switch } from './Switch/Switch';
 export { SizePicker, ColorPicker } from './OptionPicker/OptionPicker';
 export { SectionHeader } from './SectionHeader/SectionHeader';
 export { ProductGrid, ProductGridSkeleton } from './ProductGrid/ProductGrid';
+export { DemoNotice } from './DemoNotice/DemoNotice';
+export { TextArea } from './TextArea/TextArea';

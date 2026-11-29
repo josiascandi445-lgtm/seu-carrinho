@@ -110,6 +110,15 @@ export function AuthProvider({ children }) {
     [state.user],
   );
 
+  const saveAddress = useCallback(
+    async (address) => {
+      if (!state.user) return;
+      const profile = await profileService.updateAddress(state.user.uid, address);
+      setState((s) => ({ ...s, profile }));
+    },
+    [state.user],
+  );
+
   const retryProfile = useCallback(() => {
     if (state.user) loadProfile(state.user.uid);
   }, [state.user, loadProfile]);
@@ -127,9 +136,10 @@ export function AuthProvider({ children }) {
       resetPassword: authService.sendResetEmail,
       completeProfile,
       saveProfile,
+      saveAddress,
       retryProfile,
     }),
-    [state, guest, guestLoaded, enterGuest, leaveGuest, login, register, logout, completeProfile, saveProfile, retryProfile],
+    [state, guest, guestLoaded, enterGuest, leaveGuest, login, register, logout, completeProfile, saveProfile, saveAddress, retryProfile],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

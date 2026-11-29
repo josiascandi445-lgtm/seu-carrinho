@@ -38,3 +38,10 @@ export async function updateProfileData(uid, { displayName, phone, photoDataUrl 
   });
   return fetchProfile(uid);
 }
+
+// Morada demonstrativa (usada para pré-preencher o checkout): users/{uid}.address
+export async function updateAddress(uid, address) {
+  const { db } = requireFirebase();
+  await updateDoc(userRef(db, uid), { address, updatedAt: serverTimestamp() });
+  return fetchProfile(uid);
+}

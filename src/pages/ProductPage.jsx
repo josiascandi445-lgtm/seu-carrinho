@@ -1,24 +1,28 @@
 import { useEffect, useState } from 'react';
 import { BadgeCheck, Check, Heart, ShoppingBag } from 'lucide-react';
 import {
-  AppHeader, Badge, Button, ColorPicker, EmptyState, IconButton, ProductGallery, QuantityStepper, RatingStars, SizePicker,
+  AppHeader, Avatar, Badge, Button, ColorPicker, EmptyState, IconButton, ProductGallery, QuantityStepper, RatingStars, SizePicker,
 } from '../components';
 import { Screen } from '../navigation/Screen';
 import { useNavigation } from '../navigation/NavigationContext';
+import { useAuth } from '../contexts/AuthContext';
 import { useCart } from '../contexts/CartContext';
 import { useCatalog } from '../contexts/CatalogContext';
 import { useToast } from '../contexts/ToastContext';
 import { useProductActions } from '../hooks/useProductActions';
-import { fetchReviews } from '../services/catalogService';
+import { friendlyError } from '../services/authService';
+import { deleteReview, fetchMyReview, fetchReviews, saveReview, summarize } from '../services/reviewService';
 import { haptics } from '../services/haptics';
 import { discountPercent, formatKz } from '../utils/format';
 import { effectivePrice } from '../utils/catalogFilters';
+import { ReviewSheet } from './product/ReviewSheet';
 import styles from './ProductPage.module.css';
 
 const formatDate = (ms) => (ms ? new Date(ms).toLocaleDateString('pt-PT', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 
 export default function ProductPage({ params }) {
   const navigation = useNavigation();
+  const auth = useAuth();
   const cart = useCart();
   const toast = useToast();
   const catalog = useCatalog();
@@ -31,16 +35,37 @@ export default function ProductPage({ params }) {
   const [quantity, setQuantity] = useState(1);
   const [justAdded, setJustAdded] = useState(false);
   const [reviews, setReviews] = useState(null);
+  const [myReview, setMyReview] = useState(null);
+  const [showAll, setShowAll] = useState(false);
+  const [reviewOpen, setReviewOpen] = useState(false);
+
+  const signedIn = auth.status === 'signedIn';
+  const uid = signedIn ? auth.user.uid : null;
 
   useEffect(() => {
     let alive = true;
     fetchReviews(params.id)
-      .then((list) => alive && setReviews(list))
+      .then((list) => {
+        if (!alive) return;
+        setReviews(list);
+        catalog.applyReviewStats(params.id, summarize(list));
+      })
       .catch(() => alive && setReviews([]));
     return () => {
       alive = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.id]);
+
+  // A avaliação do próprio utilizador (para editar em vez de criar outra)
+  useEffect(() => {
+    let alive = true;
+    setMyReview(null);
+    if (uid) fetchMyReview(uid, params.id).then((r) => alive && setMyReview(r)).catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [uid, params.id]);
 
   const cartButton = <IconButton icon={ShoppingBag} label="Carrinho" badge={cart.count} onClick={() => navigation.setTab('cart')} />;
 
@@ -60,6 +85,46 @@ export default function ProductPage({ params }) {
   const favorite = actions.isFavorite(product.id);
   const color = variants.colors[colorIndex];
   const needsSize = variants.sizes.length > 0;
+  const stats = reviews ? summarize(reviews) : { rating: product.rating, count: product.reviewCount };
+
+  const shortName = () => {
+    const parts = (auth.profile?.displayName ?? '').trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return 'Cliente';
+    return parts.length === 1 ? parts[0] : `${parts[0]} ${parts[parts.length - 1][0].toUpperCase()}.`;
+  };
+
+  const refreshStats = (list) => {
+    setReviews(list);
+    catalog.applyReviewStats(product.id, summarize(list));
+  };
+
+  const submitReview = async ({ rating, comment, photoDataUrl }) => {
+    try {
+      const saved = await saveReview({ userId: uid, userName: myReview?.userName ?? shortName(), productId: product.id, rating, comment, photoDataUrl, existing: myReview });
+      setMyReview(saved);
+      refreshStats([saved, ...(reviews ?? []).filter((r) => r.id !== saved.id)].sort((a, b) => b.createdAtMs - a.createdAtMs));
+      setReviewOpen(false);
+      toast.success(myReview ? 'Avaliação atualizada' : 'Obrigado pela tua avaliação');
+    } catch (error) {
+      const wrapped = new Error(friendlyError(error));
+      wrapped.friendly = wrapped.message;
+      throw wrapped;
+    }
+  };
+
+  const removeReview = async () => {
+    try {
+      await deleteReview(uid, product.id);
+      refreshStats((reviews ?? []).filter((r) => r.id !== myReview.id));
+      setMyReview(null);
+      setReviewOpen(false);
+      toast.info('Avaliação removida');
+    } catch (error) {
+      const wrapped = new Error(friendlyError(error));
+      wrapped.friendly = wrapped.message;
+      throw wrapped;
+    }
+  };
 
   const addToCart = () => {
     if (needsSize && !size) {
@@ -122,7 +187,7 @@ export default function ProductPage({ params }) {
       </div>
 
       <div className={styles.meta}>
-        <RatingStars value={product.rating} count={product.reviewCount} showValue size={15} />
+        <RatingStars value={stats.rating} count={stats.count} showValue size={15} />
         {soldOut ? <Badge tone="danger">Esgotado</Badge> : lowStock ? <Badge tone="danger">Restam {product.stock}</Badge> : <Badge tone="neutral">Em stock</Badge>}
       </div>
 
@@ -180,32 +245,63 @@ export default function ProductPage({ params }) {
       <section className={styles.block}>
         <h2 className={styles.label}>Avaliações</h2>
         <div className={styles.summary}>
-          <span className={styles.avg}>{product.rating.toFixed(1).replace('.', ',')}</span>
+          <span className={styles.avg}>{stats.rating.toFixed(1).replace('.', ',')}</span>
           <div>
-            <RatingStars value={product.rating} size={16} />
+            <RatingStars value={stats.rating} size={16} />
             <p className={styles.count}>
-              {product.reviewCount} {product.reviewCount === 1 ? 'avaliação' : 'avaliações'}
+              {stats.count} {stats.count === 1 ? 'avaliação' : 'avaliações'}
             </p>
           </div>
         </div>
+
+        {signedIn && (
+          <Button variant="soft" size="sm" className={styles.rate} onClick={() => setReviewOpen(true)}>
+            {myReview ? 'Editar a tua avaliação' : 'Escrever avaliação'}
+          </Button>
+        )}
+        {!signedIn && auth.guest && auth.status !== 'unconfigured' && (
+          <Button variant="soft" size="sm" className={styles.rate} onClick={auth.leaveGuest}>
+            Entrar para avaliar
+          </Button>
+        )}
+
         {reviews === null && <p className={styles.muted}>A carregar avaliações…</p>}
         {reviews?.length === 0 && <p className={styles.muted}>Ainda não há avaliações.</p>}
         <ul className={styles.reviews}>
-          {(reviews ?? []).slice(0, 3).map((review) => (
+          {(showAll ? reviews ?? [] : (reviews ?? []).slice(0, 3)).map((review) => (
             <li key={review.id} className={styles.review}>
               <div className={styles.reviewHead}>
-                <strong>{review.userName}</strong>
+                <span className={styles.reviewer}>
+                  <Avatar name={review.userName} size={32} />
+                  <strong>{review.userName}</strong>
+                  {review.userId && review.userId === uid && <span className={styles.mine}>A tua</span>}
+                </span>
                 <span className={styles.muted}>{formatDate(review.createdAtMs)}</span>
               </div>
               <RatingStars value={review.rating} size={13} />
               <p className={styles.reviewText} data-selectable>
                 {review.comment}
               </p>
+              {review.photoDataUrl && <img className={styles.reviewPhoto} src={review.photoDataUrl} alt="Fotografia da avaliação" draggable={false} />}
               {review.demo && <span className={styles.demo}>Avaliação de demonstração</span>}
             </li>
           ))}
         </ul>
+        {(reviews?.length ?? 0) > 3 && (
+          <button type="button" className={styles.more} onClick={() => setShowAll((v) => !v)}>
+            {showAll ? 'Mostrar menos' : `Ver todas (${reviews.length})`}
+          </button>
+        )}
       </section>
+
+      <ReviewSheet
+        open={reviewOpen}
+        onClose={() => setReviewOpen(false)}
+        productName={product.name}
+        existing={myReview}
+        onSubmit={submitReview}
+        onDelete={removeReview}
+      />
     </Screen>
   );
 }

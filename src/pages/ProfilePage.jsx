@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Bell, Check, CircleHelp, CircleUserRound, Info, Languages, Lock, LogOut, SunMoon } from 'lucide-react';
+import { Bell, Check, CircleHelp, CircleUserRound, Info, Languages, Lock, LogOut, MapPin, Package, SunMoon } from 'lucide-react';
 import { AppHeader, Avatar, Button, ListGroup, ListRow, Modal } from '../components';
 import { Screen } from '../navigation/Screen';
 import { useNavigation } from '../navigation/NavigationContext';
 import { useAuth } from '../contexts/AuthContext';
+import { useNotifications } from '../contexts/NotificationsContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { useToast } from '../contexts/ToastContext';
 import { friendlyError } from '../services/authService';
@@ -20,6 +21,7 @@ export default function ProfilePage() {
   const navigation = useNavigation();
   const auth = useAuth();
   const toast = useToast();
+  const notifications = useNotifications();
   const { mode, setMode } = useTheme();
   const [themeOpen, setThemeOpen] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
@@ -56,8 +58,10 @@ export default function ProfilePage() {
 
       <ListGroup title="Conta">
         <ListRow icon={CircleUserRound} label="Gerir perfil" onPress={signedIn ? () => navigation.push('editProfile') : undefined} unavailable={!signedIn} />
+        <ListRow icon={MapPin} label="Moradas" onPress={signedIn ? () => navigation.push('address') : undefined} unavailable={!signedIn} />
+        <ListRow icon={Package} label="Histórico de pedidos" onPress={() => navigation.push('orders')} unavailable={!signedIn && auth.status !== 'unconfigured'} />
         <ListRow icon={Lock} label="Segurança" unavailable />
-        <ListRow icon={Bell} label="Notificações" unavailable />
+        <ListRow icon={Bell} label="Notificações" value={notifications.unread ? `${notifications.unread} novas` : undefined} onPress={() => navigation.push('notifications')} />
         <ListRow icon={Languages} label="Idioma" unavailable />
       </ListGroup>
 

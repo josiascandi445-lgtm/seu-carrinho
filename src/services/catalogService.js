@@ -51,15 +51,3 @@ export async function fetchCatalog() {
     banners: homeSnap.exists() ? (homeSnap.data().banners ?? []).map(normalizeBanner) : [],
   };
 }
-
-export async function fetchReviews(productId) {
-  const firebase = initFirebase();
-  let list;
-  if (!firebase) {
-    list = demo.reviews.filter((r) => r.productId === productId);
-  } else {
-    const snap = await getDocs(query(collection(firebase.db, 'reviews'), where('productId', '==', productId)));
-    list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-  }
-  return list.map((r) => ({ ...r, createdAtMs: toMillis(r.createdAt) })).sort((a, b) => b.createdAtMs - a.createdAtMs);
-}

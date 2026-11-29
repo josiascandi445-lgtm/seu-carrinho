@@ -25,6 +25,14 @@ export function CatalogProvider({ children }) {
     load();
   }, [load]);
 
+  // Atualiza a média/quantidade de avaliações de um produto nesta sessão (os cartões refletem a nova avaliação)
+  const applyReviewStats = useCallback((productId, { rating, count }) => {
+    setState((s) => ({
+      ...s,
+      products: s.products.map((p) => (p.id === productId ? { ...p, rating, reviewCount: count } : p)),
+    }));
+  }, []);
+
   const value = useMemo(() => {
     const byId = new Map(state.products.map((p) => [p.id, p]));
     const sections = {
@@ -33,8 +41,8 @@ export function CatalogProvider({ children }) {
       newest: [...state.products].sort((a, b) => b.createdAtMs - a.createdAtMs).slice(0, 8),
       recommended: [...state.products].sort((a, b) => Number(b.featured) - Number(a.featured) || b.rating - a.rating).slice(0, 6),
     };
-    return { ...state, sections, getProduct: (id) => byId.get(id), refresh: load };
-  }, [state, load]);
+    return { ...state, sections, getProduct: (id) => byId.get(id), refresh: load, applyReviewStats };
+  }, [state, load, applyReviewStats]);
 
   return <CatalogContext.Provider value={value}>{children}</CatalogContext.Provider>;
 }

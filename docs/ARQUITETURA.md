@@ -1,4 +1,4 @@
-# Arquitetura — etapas 1 a 3
+# Arquitetura — etapas 1 a 4
 
 ## Roteiro
 1. **Base** (esta etapa): estrutura, tema, componentes, navegação, comportamento mobile, Capacitor.
@@ -33,6 +33,21 @@
   Subtotal, descontos demonstrativos e total. **Favoritos:** locais por utilizador e sincronizados em `favorites/{uid}` com sessão iniciada
   (os do visitante juntam-se aos da conta ao entrar).
 - **Regras:** catálogo e avaliações de leitura pública; escrita fechada (seed/admin fora da app); favoritos só do próprio utilizador.
+
+## Compra (etapa 4)
+- **Checkout DEMONSTRATIVO** (4 passos): resumo → morada → entrega fictícia → resumo final com o aviso obrigatório e confirmação
+  ("Compreendo que é uma simulação"). Nunca pede cartão, CVV, PIN nem dados bancários. Cria `orders/{id}` com estado `recebido`,
+  `demo: true`, número `SC-AAMMDD-XXXX` e mostra a animação de sucesso. Visitantes são convidados a entrar (o carrinho fica guardado).
+  Sem Firebase configurado, o pedido fica guardado só no dispositivo.
+- **Pedidos:** lista e detalhe (estado demonstrativo, produtos, morada, totais). As regras só deixam o dono criar/ler; ninguém os altera
+  pela app (o admin muda o estado na etapa 5). Os totais vêm do cliente, aceitável numa demonstração; com pagamentos reais
+  teriam de ser calculados no servidor (Cloud Functions, Blaze).
+- **Notificações:** promoções/novidades/avisos (`notifications`, leitura pública) + atualizações dos pedidos do utilizador,
+  com estado de leitura (local e em `notificationReads/{uid}`). O sino da Home mostra o número de por ler.
+- **Avaliações:** `reviews/{uid}_{productId}`: o id determinístico e as regras garantem **uma avaliação por utilizador e produto**
+  (pode editar ou remover a sua). Estrelas 1–5, comentário, foto opcional (reduzida e guardada no documento), data. Média e quantidade
+  são calculadas a partir das avaliações visíveis. Moderação (`status: hidden`) e remoção por admin: etapa 5.
+- **Moradas:** uma morada demonstrativa guardada no perfil (`users/{uid}.address`) pré-preenche o checkout.
 
 ## Navegação
 Sem react-router nem histórico do navegador. Cinco separadores, cada um com a sua pilha de ecrãs
@@ -71,9 +86,10 @@ A interface é sempre empacotada dentro da app (sem `server.url`).
   Capacitor e os ícones simulados. Falta testar `npm run build`, o Capacitor e a app num telemóvel real.
 - Pastas `android/` e `ios/` ainda não existem (criam-se com `cap add`).
 - Cor dos ícones da barra de estado (`SystemBars.setStyle`) e comportamento do teclado precisam de confirmação em dispositivo.
-- Checkout, pedidos, notificações, escrita/moderação de avaliações e admin ainda não existem (o sino da Home e "Finalizar compra" estão sinalizados como indisponíveis).
+- O painel administrativo (etapa 5) ainda não existe: o estado dos pedidos e a moderação de avaliações só mudam por lá.
+- A média de avaliações nos cartões de produto vem do próprio produto e só é atualizada em cada sessão quando se abre o produto; a recontagem permanente (agregados) exige privilégios de administrador (etapa 5).
 - Os produtos de demonstração usam ilustrações; o contador de visualizações para o painel admin chega com a etapa 5.
-- Autenticação, perfil e loja foram testados no browser contra um Firebase **simulado**; falta testar com o projeto Firebase real e num telemóvel.
+- Autenticação, perfil, loja, checkout, pedidos, notificações e avaliações foram testados no browser contra um Firebase **simulado**; falta testar com o projeto Firebase real e num telemóvel.
 - O workflow de seed (`seed-firestore.yml`) foi validado só em sintaxe e em modo `--dry-run`; ainda não correu contra o Firebase real.
 - Sem verificação de email nem início de sessão com Google/Apple (não pedidos).
 - iOS só compila num Mac com Xcode; nada foi testado em iOS.

@@ -20,14 +20,17 @@ Em **Authentication → Settings → Authorized domains** adiciona o domínio on
 2. Separador **Rules** → apaga o conteúdo → cola o conteúdo de `firestore.rules` (na raiz do projeto) → **Publish**.
    Sem este passo, o perfil não grava (a app mostra "Sem permissão. As regras do Firestore podem ainda não estar publicadas.").
 
-**Sempre que o `firestore.rules` mudar numa nova versão, volta a colar e publicar.** Na etapa 3 foram acrescentadas as regras do catálogo e dos favoritos.
+**Sempre que o `firestore.rules` mudar numa nova versão, volta a colar e publicar.** Nas etapas 3 e 4 foram acrescentadas as regras do catálogo, favoritos, avaliações, pedidos, notificações e moradas.
 
 O que as regras fazem hoje:
 - Cada utilizador só lê e escreve o **seu** documento `users/{uid}`.
 - O cliente só pode criar o perfil com `role: "customer"` e nunca consegue alterar o `role`, o `uid` nem o `email`.
 - Só os campos previstos são aceites e são validados (nome 3–80 caracteres, foto ≤ 120 KB, etc.).
-- `categories`, `products` (só publicados), `settings/home` e `reviews`: leitura pública, escrita fechada.
-- `favorites/{uid}`: só o próprio utilizador (lista de ids, máx. 200).
+- `categories`, `products` (só publicados), `settings/home` e `notifications`: leitura pública, escrita fechada.
+- `favorites/{uid}` e `notificationReads/{uid}`: só o próprio utilizador.
+- `reviews/{uid}_{productId}`: leitura pública das visíveis; o dono cria (uma por produto), edita e remove a sua.
+- `orders`: o dono cria (estado `recebido`, `demo: true`) e lê os seus; ninguém altera ou apaga pela app.
+- `notifications`: leitura pública.
 - Todas as outras coleções ficam **fechadas** até serem abertas nas etapas seguintes.
 
 ## 4. Ligar a app ao projeto

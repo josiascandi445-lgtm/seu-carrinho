@@ -40,3 +40,23 @@ export function validatePhone(value) {
   }
   return '';
 }
+
+export function validateRequiredPhone(value) {
+  if (!value.trim()) return 'Escreve um telefone de contacto.';
+  return validatePhone(value);
+}
+
+export function validateStreet(value) {
+  const street = value.trim();
+  if (!street) return 'Escreve a rua ou o bairro.';
+  if (street.length < 3) return 'A morada é demasiado curta.';
+  if (street.length > 120) return 'A morada é demasiado longa.';
+  return '';
+}
+
+export function validateCity(value) {
+  const city = value.trim();
+  if (!city) return 'Escreve o município ou a cidade.';
+  if (city.length < 2) return 'O nome é demasiado curto.';
+  return '';
+}

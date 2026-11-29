@@ -1,0 +1,85 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 14px;
+  padding: 16px;
+  border-radius: var(--r-m);
+  background: var(--surface);
+}
+
+.heading {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.divider {
+  height: 1px;
+  background: var(--line);
+}
+
+.address {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.cancelled {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-3);
+  font-size: 15px;
+}
+
+.item + .item::before {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: -16px;
+  width: 2px;
+  height: 16px;
+  background: var(--line);
+}
+
+.reached + .reached::before {
+  background: var(--accent-press);
+}
+
+.dot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--surface-2);
+}
+
+.reached {
+  color: var(--text);
+}
+
+.reached .dot {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.current {
+  font-weight: 700;
+}

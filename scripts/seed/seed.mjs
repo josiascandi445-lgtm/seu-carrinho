@@ -20,6 +20,7 @@ const plan = {
   categories: demo.categories,
   products: demo.products,
   reviews: demo.reviews,
+  notifications: demo.notifications,
 };
 
 if (!['seed', 'remove-demo'].includes(action)) {

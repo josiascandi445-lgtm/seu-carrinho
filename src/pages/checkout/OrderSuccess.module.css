@@ -1,0 +1,111 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0 8px;
+  text-align: center;
+}
+
+.check {
+  width: 112px;
+  height: 112px;
+  overflow: visible;
+}
+
+.ripple {
+  fill: var(--accent-soft);
+  transform-origin: 60px 60px;
+  animation: ripple 900ms var(--ease-out) 200ms both;
+}
+
+.disc {
+  fill: var(--accent);
+  transform-origin: 60px 60px;
+  animation: pop 520ms var(--ease-out) both;
+}
+
+.tick {
+  stroke: var(--on-accent);
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 80;
+  stroke-dashoffset: 80;
+  animation: draw 420ms ease-out 380ms forwards;
+}
+
+.title {
+  margin-top: 8px;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  animation: rise 420ms var(--ease-out) 450ms both;
+}
+
+.sub {
+  font-size: 15px;
+  color: var(--text-2);
+  max-width: 300px;
+  animation: rise 420ms var(--ease-out) 550ms both;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--r-m);
+  background: var(--surface);
+  animation: rise 420ms var(--ease-out) 650ms both;
+}
+
+.card:first-of-type {
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+}
+
+.label {
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.number {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.divider {
+  height: 1px;
+  background: var(--line);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+@keyframes pop {
+  from { transform: scale(0.3); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes ripple {
+  from { transform: scale(0.8); opacity: 0.9; }
+  to { transform: scale(1.35); opacity: 1; }
+}
+
+@keyframes draw {
+  to { stroke-dashoffset: 0; }
+}

@@ -7,7 +7,7 @@ import { useNavigation } from '../navigation/NavigationContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useCart } from '../contexts/CartContext';
 import { useCatalog } from '../contexts/CatalogContext';
-import { useToast } from '../contexts/ToastContext';
+import { useNotifications } from '../contexts/NotificationsContext';
 import { useProductActions } from '../hooks/useProductActions';
 import { BannerCarousel } from './home/BannerCarousel';
 import { ProductShelf } from './home/ProductShelf';
@@ -17,7 +17,7 @@ export default function HomePage() {
   const navigation = useNavigation();
   const auth = useAuth();
   const cart = useCart();
-  const toast = useToast();
+  const notifications = useNotifications();
   const catalog = useCatalog();
   const actions = useProductActions();
 
@@ -42,7 +42,7 @@ export default function HomePage() {
       }
       trailing={
         <>
-          <IconButton icon={Bell} label="Notificações" onClick={() => toast.info('As notificações chegam em breve')} />
+          <IconButton icon={Bell} label={notifications.unread ? `Notificações, ${notifications.unread} por ler` : 'Notificações'} badge={notifications.unread} onClick={() => navigation.push('notifications')} />
           <IconButton icon={ShoppingBag} label="Carrinho" badge={cart.count} onClick={() => navigation.setTab('cart')} />
         </>
       }

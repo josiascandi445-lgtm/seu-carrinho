@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Regras do Firestore — etapas 2 e 3 (utilizadores, catálogo, favoritos).
+// Regras do Firestore — etapas 2 a 4 (utilizadores, catálogo, favoritos, pedidos, notificações, avaliações).
 // Princípio: tudo negado por defeito; cada coleção é aberta explicitamente e com validação no servidor.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -20,13 +20,25 @@ service cloud.firestore {
             && (data.photoDataUrl == '' || data.photoDataUrl.matches('data:image/.*')));
     }
 
+    // Morada demonstrativa (checkout e perfil)
+    function validAddress(a) {
+      return a is map
+        && a.keys().hasOnly(['fullName', 'phone', 'street', 'city', 'notes'])
+        && a.fullName is string && a.fullName.size() >= 3 && a.fullName.size() <= 80
+        && a.phone is string && a.phone.size() <= 30
+        && a.street is string && a.street.size() >= 3 && a.street.size() <= 120
+        && a.city is string && a.city.size() >= 2 && a.city.size() <= 60
+        && a.notes is string && a.notes.size() <= 160;
+    }
+
     // Campos permitidos e validados. "role" nunca pode ser alterado pelo cliente.
     function validProfile(data) {
-      return data.keys().hasOnly(['uid', 'email', 'displayName', 'phone', 'photoDataUrl', 'role', 'profileCompleted', 'createdAt', 'updatedAt'])
+      return data.keys().hasOnly(['uid', 'email', 'displayName', 'phone', 'photoDataUrl', 'address', 'role', 'profileCompleted', 'createdAt', 'updatedAt'])
         && data.displayName is string
         && data.displayName.size() >= 3 && data.displayName.size() <= 80
         && data.phone is string && data.phone.size() <= 30
         && validPhoto(data)
+        && (!('address' in data) || validAddress(data.address))
         && data.updatedAt == request.time;
     }
 
@@ -69,10 +81,80 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Avaliações: leitura pública; criar/moderar chega na etapa 4/5 (por agora nada é escrito pela app).
-    match /reviews/{id} {
+    // Avaliações: id = {userId}_{productId} (uma por utilizador e produto). Visíveis a todos; o dono cria, edita e remove a sua.
+    // Moderação (status "hidden") e remoção por administradores chegam com o painel admin (etapa 5).
+    function validReview(d) {
+      return d.keys().hasOnly(['productId', 'userId', 'userName', 'rating', 'comment', 'photoDataUrl', 'status', 'demo', 'createdAt', 'updatedAt'])
+        && d.productId is string && d.productId.size() > 0
+        && d.userName is string && d.userName.size() >= 1 && d.userName.size() <= 60
+        && d.rating is int && d.rating >= 1 && d.rating <= 5
+        && d.comment is string && d.comment.size() >= 3 && d.comment.size() <= 500
+        && (!('photoDataUrl' in d) || (d.photoDataUrl is string && d.photoDataUrl.size() <= 150000
+            && (d.photoDataUrl == '' || d.photoDataUrl.matches('data:image/.*'))))
+        && d.updatedAt == request.time;
+    }
+
+    match /reviews/{reviewId} {
+      allow read: if resource.data.status == 'visible'
+        || (signedIn() && resource.data.userId == request.auth.uid);
+
+      allow create: if signedIn()
+        && validReview(request.resource.data)
+        && reviewId == request.auth.uid + '_' + request.resource.data.productId
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'visible'
+        && request.resource.data.demo == false
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if signedIn()
+        && resource.data.userId == request.auth.uid
+        && validReview(request.resource.data)
+        && request.resource.data.productId == resource.data.productId
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.status == resource.data.status
+        && request.resource.data.createdAt == resource.data.createdAt;
+
+      allow delete: if signedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // Pedidos DEMONSTRATIVOS: o dono cria (estado inicial "recebido") e lê os seus; ninguém altera pela app.
+    // Os totais vêm do cliente: aceitável numa demonstração sem pagamentos. Com pagamentos reais, calcular no servidor (Functions).
+    match /orders/{orderId} {
+      allow read: if signedIn() && resource.data.userId == request.auth.uid;
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['userId', 'number', 'items', 'subtotal', 'discount', 'delivery', 'total', 'address', 'status', 'demo', 'createdAt'])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.number is string && request.resource.data.number.size() <= 30
+        && request.resource.data.items is list
+        && request.resource.data.items.size() >= 1 && request.resource.data.items.size() <= 30
+        && request.resource.data.subtotal is number && request.resource.data.subtotal >= 0
+        && request.resource.data.discount is number && request.resource.data.discount >= 0
+        && request.resource.data.total is number && request.resource.data.total >= 0
+        && request.resource.data.delivery is map
+        && request.resource.data.delivery.keys().hasOnly(['id', 'label', 'fee'])
+        && validAddress(request.resource.data.address)
+        && request.resource.data.status == 'recebido'
+        && request.resource.data.demo == true
+        && request.resource.data.createdAt == request.time;
+
+      allow update, delete: if false;
+    }
+
+    // Notificações gerais: leitura pública. Estado de leitura: um documento por utilizador.
+    match /notifications/{id} {
       allow read: if true;
       allow write: if false;
+    }
+
+    match /notificationReads/{uid} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['readIds', 'updatedAt'])
+        && request.resource.data.readIds is list
+        && request.resource.data.readIds.size() <= 300
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
     }
 
     // Favoritos: um documento por utilizador, só ele lê e escreve.

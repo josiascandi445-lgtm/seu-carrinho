@@ -15,5 +15,10 @@ export const routes = {
   profile: { component: ProfilePage, tabBar: true },
 
   product: { component: lazy(() => import('../pages/ProductPage')), tabBar: false },
+  checkout: { component: lazy(() => import('../pages/CheckoutPage')), tabBar: false },
+  orders: { component: lazy(() => import('../pages/OrdersPage')), tabBar: false },
+  orderDetail: { component: lazy(() => import('../pages/OrderDetailPage')), tabBar: false },
+  notifications: { component: lazy(() => import('../pages/NotificationsPage')), tabBar: false },
+  address: { component: lazy(() => import('../pages/AddressPage')), tabBar: false },
   editProfile: { component: lazy(() => import('../pages/EditProfilePage')), tabBar: false },
 };

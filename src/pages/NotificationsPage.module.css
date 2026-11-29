@@ -1,0 +1,82 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.markAll {
+  padding: 8px 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-press);
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+.row {
+  --press-scale: 0.99;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
+  padding: 14px;
+  border-radius: var(--r-m);
+  background: var(--surface);
+  opacity: 0.8;
+}
+
+.unread {
+  opacity: 1;
+  box-shadow: inset 4px 0 0 var(--accent-press);
+}
+
+.icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.unread .title {
+  font-weight: 700;
+}
+
+.body {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text-2);
+}
+
+.time {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--accent-press);
+}

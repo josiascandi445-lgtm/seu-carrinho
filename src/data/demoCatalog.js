@@ -67,6 +67,7 @@ function makeReviews(n) {
       rating,
       comment: pool[Math.floor(rand() * pool.length)],
       createdAt: `2026-11-${day}T10:00:00.000Z`,
+      status: 'visible',
       demo: true,
     };
   });
@@ -113,3 +114,12 @@ export const homeSettings = {
   ],
   demo: true,
 };
+
+// Notificações gerais (promoções, novidades e avisos). As atualizações de pedidos são geradas a partir dos pedidos do utilizador.
+export const notifications = [
+  { id: 'n1', type: 'promo', title: 'Promoções de fim de ano', body: 'Descontos em produtos selecionados. Aproveita enquanto há stock.', createdAt: '2026-11-26T09:00:00.000Z' },
+  { id: 'n2', type: 'news', title: 'Novidades da semana', body: 'Chegaram novidades de moda feminina e de casa. Vê o que há de novo.', createdAt: '2026-11-24T09:00:00.000Z' },
+  { id: 'n3', type: 'update', title: 'Isto é uma demonstração', body: 'Os pedidos são simulações: não há pagamentos nem entregas reais.', createdAt: '2026-11-22T09:00:00.000Z' },
+  { id: 'n4', type: 'promo', title: 'Primeira compra', body: 'Experimenta o checkout demonstrativo e acompanha o estado do teu pedido.', createdAt: '2026-11-20T09:00:00.000Z' },
+  { id: 'n5', type: 'news', title: 'Coluna Bluetooth quase esgotada', body: 'Restam poucas unidades da coluna portátil. Garante a tua.', createdAt: '2026-11-18T09:00:00.000Z' },
+].map((n) => ({ ...n, demo: true }));

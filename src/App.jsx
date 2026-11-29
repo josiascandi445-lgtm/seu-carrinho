@@ -6,6 +6,8 @@ import { CartProvider, useCart } from './contexts/CartContext';
 import { CatalogProvider } from './contexts/CatalogContext';
 import { ExploreProvider } from './contexts/ExploreContext';
 import { FavoritesProvider } from './contexts/FavoritesContext';
+import { NotificationsProvider } from './contexts/NotificationsContext';
+import { OrdersProvider } from './contexts/OrdersContext';
 import { NavigationProvider } from './navigation/NavigationContext';
 import { Navigator } from './navigation/Navigator';
 import { LoadingScreen, SplashScreen } from './components';
@@ -31,11 +33,15 @@ function Main() {
     <CatalogProvider>
       <FavoritesProvider>
         <CartProvider>
-          <ExploreProvider>
-            <NavigationProvider>
-              <MainNavigator />
-            </NavigationProvider>
-          </ExploreProvider>
+          <OrdersProvider>
+            <NotificationsProvider>
+              <ExploreProvider>
+                <NavigationProvider>
+                  <MainNavigator />
+                </NavigationProvider>
+              </ExploreProvider>
+            </NotificationsProvider>
+          </OrdersProvider>
         </CartProvider>
       </FavoritesProvider>
     </CatalogProvider>
