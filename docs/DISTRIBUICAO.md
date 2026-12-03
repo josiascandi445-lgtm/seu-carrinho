@@ -117,6 +117,8 @@ Para a Google Play: faz upload do **AAB** e ativa o *Play App Signing*. A tua ch
   é nova e pode precisar de ajustes na primeira execução. Envia-me o log do passo que falhar.
 
 ## 6. Cloudflare Pages (versão web)
+> Guia completo, com checklist de testes: **`docs/CLOUDFLARE.md`**.
+
 
 1. Cloudflare → **Workers & Pages → Create → Pages → Connect to Git** e escolhe o repositório.
 2. Configuração:

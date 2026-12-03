@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Bell, Check, CircleHelp, CircleUserRound, Info, Languages, Lock, LogOut, MapPin, Package, SunMoon } from 'lucide-react';
+import { Bell, Check, CircleHelp, CircleUserRound, Info, Languages, Lock, LogOut, MapPin, Package, ShieldCheck, SunMoon } from 'lucide-react';
 import { AppHeader, Avatar, Button, ListGroup, ListRow, Modal } from '../components';
 import { Screen } from '../navigation/Screen';
 import { useNavigation } from '../navigation/NavigationContext';
+import { useAdmin } from '../admin/AdminContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useNotifications } from '../contexts/NotificationsContext';
 import { useTheme } from '../contexts/ThemeContext';
@@ -21,6 +22,7 @@ export default function ProfilePage() {
   const navigation = useNavigation();
   const auth = useAuth();
   const toast = useToast();
+  const { isAdmin } = useAdmin();
   const notifications = useNotifications();
   const { mode, setMode } = useTheme();
   const [themeOpen, setThemeOpen] = useState(false);
@@ -54,6 +56,16 @@ export default function ProfilePage() {
         <Button className={styles.cta} fullWidth onClick={auth.leaveGuest}>
           Entrar ou criar conta
         </Button>
+      )}
+
+      {auth.suspended && (
+        <p className={styles.suspended} role="status">A tua conta está suspensa: não podes criar pedidos nem avaliações. Contacta o suporte.</p>
+      )}
+
+      {isAdmin && (
+        <ListGroup title="Administração">
+          <ListRow icon={ShieldCheck} label="Painel administrativo" onPress={() => navigation.push('admin')} />
+        </ListGroup>
       )}
 
       <ListGroup title="Conta">

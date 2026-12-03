@@ -7,7 +7,7 @@ import { assetUrl } from '../utils/assets';
 // São 3 leituras por sessão; depois tudo é filtrado no dispositivo. Sem Firebase configurado usa o catálogo de demonstração.
 const toMillis = (value) => (value?.toMillis ? value.toMillis() : value ? Date.parse(value) || 0 : 0);
 
-function normalizeProduct(id, data) {
+export function normalizeProduct(id, data) {
   return {
     ...data,
     id,

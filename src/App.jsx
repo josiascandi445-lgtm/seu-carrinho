@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { ToastProvider } from './contexts/ToastContext';
+import { AdminProvider } from './admin/AdminContext';
 import { CartProvider, useCart } from './contexts/CartContext';
 import { CatalogProvider } from './contexts/CatalogContext';
 import { ExploreProvider } from './contexts/ExploreContext';
@@ -33,15 +34,17 @@ function Main() {
     <CatalogProvider>
       <FavoritesProvider>
         <CartProvider>
-          <OrdersProvider>
-            <NotificationsProvider>
-              <ExploreProvider>
-                <NavigationProvider>
-                  <MainNavigator />
-                </NavigationProvider>
-              </ExploreProvider>
-            </NotificationsProvider>
-          </OrdersProvider>
+          <AdminProvider>
+            <OrdersProvider>
+              <NotificationsProvider>
+                <ExploreProvider>
+                  <NavigationProvider>
+                    <MainNavigator />
+                  </NavigationProvider>
+                </ExploreProvider>
+              </NotificationsProvider>
+            </OrdersProvider>
+          </AdminProvider>
         </CartProvider>
       </FavoritesProvider>
     </CatalogProvider>

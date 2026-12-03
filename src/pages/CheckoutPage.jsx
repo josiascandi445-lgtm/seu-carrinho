@@ -153,6 +153,14 @@ export default function CheckoutPage() {
     );
   }
 
+  if (auth.suspended) {
+    return (
+      <Screen header={<AppHeader back title="Finalizar compra" />}>
+        <EmptyState kind="error" title="Conta suspensa" description="A tua conta está suspensa e não pode criar pedidos. Contacta o suporte." actionLabel="Voltar" onAction={navigation.pop} />
+      </Screen>
+    );
+  }
+
   if (items.length === 0) {
     return (
       <Screen header={<AppHeader back title="Finalizar compra" />}>

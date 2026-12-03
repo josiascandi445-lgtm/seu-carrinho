@@ -3,8 +3,8 @@
 Aplicativo mobile de compras (React + Vite + Capacitor + Firebase), criado pela **Bug Shop** como demonstração comercial.
 Moeda: Kz · Idioma: Português · Identidade: verde-lima, branco suave, carvão.
 
-> **Estado: etapa 4 de 6 (compra).** Checkout demonstrativo, pedidos, notificações, avaliações e moradas funcionam.
-> Falta o painel administrativo (etapa 5) e as regras/documentação finais (etapa 6).
+> **Estado: etapa 5 de 6 (painel administrativo).** Gestão de produtos, categorias, pedidos, avaliações e utilizadores.
+> Falta só a etapa 6: revisão final, regras e documentação.
 > Ver `docs/ARQUITETURA.md` para decisões e limitações.
 
 ## Requisitos
@@ -43,6 +43,7 @@ e o Cloudflare Pages publica a versão web. Guia completo, variáveis, assinatur
 
 Firebase: ver **`docs/FIREBASE.md`** (ativar o login, publicar `firestore.rules`, variáveis).
 Catálogo de demonstração e como gravá-lo no Firestore: **`docs/DADOS_DEMO.md`**.
+Administradores e permissões: **`docs/ADMIN.md`**. Versão web no Cloudflare: **`docs/CLOUDFLARE.md`**.
 
 Copia `.env.example` para `.env.local`. As variáveis `VITE_FIREBASE_*` são a configuração **pública** do Firebase.
 Nunca coloques service accounts nem chaves privadas no repositório (o `.gitignore` já bloqueia os padrões comuns).
@@ -53,7 +54,7 @@ Identificador da app: `com.bugshop.seucarrinho` (em `capacitor.config.json`; alt
 
 ```
 src/
-  admin/        área administrativa (etapa 5), separada da área do cliente
+  admin/        painel administrativo (carregado sob demanda), separado da área do cliente
   components/   componentes reutilizáveis (um por pasta: .jsx + .module.css)
   config/       identidade da app e interruptores de funcionalidades (Spark/Blaze)
   contexts/     tema, toasts, autenticação, catálogo, carrinho, favoritos e filtros do Explorar

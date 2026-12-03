@@ -15,6 +15,7 @@ const initialState = {
   profile: null,
   profileStatus: 'idle',
   profileError: '',
+  suspended: false,
 };
 
 export function AuthProvider({ children }) {
@@ -29,11 +30,26 @@ export function AuthProvider({ children }) {
     });
   }, []);
 
-  const loadProfile = useCallback(async (uid) => {
+  const loadProfile = useCallback(async (user) => {
+    const uid = user.uid;
     setState((s) => (s.user?.uid === uid ? { ...s, profileStatus: 'loading', profileError: '' } : s));
     try {
       const profile = await profileService.fetchProfile(uid);
       setState((s) => (s.user?.uid === uid ? { ...s, profile, profileStatus: 'ready' } : s));
+
+      // Estado da conta (suspensa por um administrador): não crítico
+      profileService
+        .fetchUserStatus(uid)
+        .then((status) => setState((s) => (s.user?.uid === uid ? { ...s, suspended: status?.disabled === true } : s)))
+        .catch(() => {});
+
+      // Perfis antigos: cria a entrada no diretório de gestão (uma só vez)
+      if (profile && !profile.directorySynced) {
+        profileService
+          .syncDirectory(user, profile)
+          .then(() => setState((s) => (s.user?.uid === uid && s.profile ? { ...s, profile: { ...s.profile, directorySynced: true } } : s)))
+          .catch(() => {});
+      }
     } catch (error) {
       setState((s) => (s.user?.uid === uid ? { ...s, profileStatus: 'error', profileError: authService.friendlyError(error) } : s));
     }
@@ -45,7 +61,7 @@ export function AuthProvider({ children }) {
     if (!firebase) return undefined;
     return onAuthStateChanged(firebase.auth, (user) => {
       if (!user) {
-        setState({ status: 'signedOut', user: null, profile: null, profileStatus: 'idle', profileError: '' });
+        setState({ status: 'signedOut', user: null, profile: null, profileStatus: 'idle', profileError: '', suspended: false });
         return;
       }
       setState({
@@ -55,7 +71,7 @@ export function AuthProvider({ children }) {
         profileStatus: 'loading',
         profileError: '',
       });
-      loadProfile(user.uid);
+      loadProfile({ uid: user.uid, email: user.email });
     });
   }, [loadProfile]);
 
@@ -103,7 +119,7 @@ export function AuthProvider({ children }) {
   const saveProfile = useCallback(
     async (data) => {
       if (!state.user) return;
-      const profile = await profileService.updateProfileData(state.user.uid, data);
+      const profile = await profileService.updateProfileData(state.user.uid, data, state.profile);
       authService.syncAuthDisplayName(profile.displayName);
       setState((s) => ({ ...s, profile }));
     },
@@ -120,7 +136,7 @@ export function AuthProvider({ children }) {
   );
 
   const retryProfile = useCallback(() => {
-    if (state.user) loadProfile(state.user.uid);
+    if (state.user) loadProfile(state.user);
   }, [state.user, loadProfile]);
 
   const value = useMemo(

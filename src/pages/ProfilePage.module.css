@@ -55,3 +55,13 @@
   gap: 10px;
   margin-top: 18px;
 }
+
+.suspended {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--r-m);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 14px;
+  font-weight: 500;
+}

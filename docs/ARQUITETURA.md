@@ -1,4 +1,4 @@
-# Arquitetura — etapas 1 a 4
+# Arquitetura — etapas 1 a 5
 
 ## Roteiro
 1. **Base** (esta etapa): estrutura, tema, componentes, navegação, comportamento mobile, Capacitor.
@@ -49,6 +49,12 @@
   são calculadas a partir das avaliações visíveis. Moderação (`status: hidden`) e remoção por admin: etapa 5.
 - **Moradas:** uma morada demonstrativa guardada no perfil (`users/{uid}.address`) pré-preenche o checkout.
 
+## Painel administrativo (etapa 5)
+Detalhes em `docs/ADMIN.md`. Resumo: administrador = documento `admins/{uid}` criado só na consola (as regras proíbem escrever nessa coleção);
+todas as operações administrativas são validadas pelas regras (`isAdmin()`), nunca pelo frontend. Gestão de utilizadores usa um diretório
+mínimo (`userDirectory`: nome, email, data) e estado da conta (`userStatus`); `users/{uid}` (telefone, morada, foto) continua privado.
+Produtos e categorias usam imagens por URL https (sem Storage). Compatível com o plano Spark.
+
 ## Navegação
 Sem react-router nem histórico do navegador. Cinco separadores, cada um com a sua pilha de ecrãs
 (`navigation/NavigationContext.jsx`). Transições estilo iOS (push/pop com paralaxe), toques repetidos
@@ -79,6 +85,8 @@ Ver `docs/DISTRIBUICAO.md`: GitHub Actions (Android/iOS), Cloudflare Pages (web)
 A interface é sempre empacotada dentro da app (sem `server.url`).
 
 ## Limitações conhecidas desta etapa
+- As regras do Firestore (incluindo as do painel) NÃO foram executadas contra o emulador do Firebase; há uma lista de verificação no Rules Playground em `docs/ADMIN.md`.
+- O painel foi testado no browser contra um Firebase simulado, não contra o teu projeto real.
 - Os workflows GitHub Actions foram validados apenas em sintaxe (YAML e shell) e os scripts de versão/guarda foram testados
   isoladamente; ainda não correram num runner real. O workflow iOS (sobretudo a assinatura) é o menos testado.
 - `npm install`, Vite e Capacitor não puderam ser executados no ambiente de desenvolvimento (sem rede).
@@ -86,8 +94,7 @@ A interface é sempre empacotada dentro da app (sem `server.url`).
   Capacitor e os ícones simulados. Falta testar `npm run build`, o Capacitor e a app num telemóvel real.
 - Pastas `android/` e `ios/` ainda não existem (criam-se com `cap add`).
 - Cor dos ícones da barra de estado (`SystemBars.setStyle`) e comportamento do teclado precisam de confirmação em dispositivo.
-- O painel administrativo (etapa 5) ainda não existe: o estado dos pedidos e a moderação de avaliações só mudam por lá.
-- A média de avaliações nos cartões de produto vem do próprio produto e só é atualizada em cada sessão quando se abre o produto; a recontagem permanente (agregados) exige privilégios de administrador (etapa 5).
+- A média de avaliações nos cartões vem do próprio produto: é recalculada pelo administrador (ao moderar ou no editor do produto) e, em cada sessão, quando se abre o produto.
 - Os produtos de demonstração usam ilustrações; o contador de visualizações para o painel admin chega com a etapa 5.
 - Autenticação, perfil, loja, checkout, pedidos, notificações e avaliações foram testados no browser contra um Firebase **simulado**; falta testar com o projeto Firebase real e num telemóvel.
 - O workflow de seed (`seed-firestore.yml`) foi validado só em sintaxe e em modo `--dry-run`; ainda não correu contra o Firebase real.

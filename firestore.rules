@@ -1,9 +1,12 @@
 rules_version = '2';
 
-// Regras do Firestore — etapas 2 a 4 (utilizadores, catálogo, favoritos, pedidos, notificações, avaliações).
-// Princípio: tudo negado por defeito; cada coleção é aberta explicitamente e com validação no servidor.
+// Regras do Firestore — etapas 2 a 5.
+// Princípios: tudo negado por defeito; cada coleção é aberta de forma explícita e validada no servidor;
+// ninguém pode dar privilégios de administrador a si próprio (admins/{uid} só se cria na consola do Firebase).
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // ---------- Identidade e permissões ----------
 
     function signedIn() {
       return request.auth != null;
@@ -12,6 +15,20 @@ service cloud.firestore {
     function isOwner(uid) {
       return signedIn() && request.auth.uid == uid;
     }
+
+    // Administrador = existe o documento admins/{uid}. Esse documento NÃO pode ser escrito por nenhum cliente
+    // (ver match /admins abaixo); só pela consola do Firebase ou por credenciais de serviço.
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Conta suspensa por um administrador (userStatus/{uid}.disabled == true)
+    function notSuspended() {
+      return !exists(/databases/$(database)/documents/userStatus/$(request.auth.uid))
+        || get(/databases/$(database)/documents/userStatus/$(request.auth.uid)).data.disabled != true;
+    }
+
+    // ---------- Validações reutilizáveis ----------
 
     function validPhoto(data) {
       return !('photoDataUrl' in data)
@@ -31,18 +48,30 @@ service cloud.firestore {
         && a.notes is string && a.notes.size() <= 160;
     }
 
-    // Campos permitidos e validados. "role" nunca pode ser alterado pelo cliente.
+    // Imagem de produto/categoria: URL HTTPS (o plano Spark não tem Storage) ou caminho de uma imagem de demonstração incluída na app
+    function validImageRef(s) {
+      return s is string && s.size() <= 600 && (s.matches('https://.*') || s.matches('demo/.*'));
+    }
+
+    function imageAt(list, i) {
+      return list.size() <= i || validImageRef(list[i]);
+    }
+
+    // ---------- Utilizadores (dados privados: só o próprio) ----------
+
     function validProfile(data) {
-      return data.keys().hasOnly(['uid', 'email', 'displayName', 'phone', 'photoDataUrl', 'address', 'role', 'profileCompleted', 'createdAt', 'updatedAt'])
+      return data.keys().hasOnly(['uid', 'email', 'displayName', 'phone', 'photoDataUrl', 'address', 'directorySynced', 'role', 'profileCompleted', 'createdAt', 'updatedAt'])
         && data.displayName is string
         && data.displayName.size() >= 3 && data.displayName.size() <= 80
         && data.phone is string && data.phone.size() <= 30
         && validPhoto(data)
         && (!('address' in data) || validAddress(data.address))
+        && (!('directorySynced' in data) || data.directorySynced is bool)
         && data.updatedAt == request.time;
     }
 
     match /users/{uid} {
+      // Telefone, morada e foto são privados: NEM administradores os leem (ver userDirectory para a gestão de utilizadores).
       allow read: if isOwner(uid);
 
       allow create: if isOwner(uid)
@@ -63,16 +92,85 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Catálogo: leitura pública (inclui visitantes), escrita só fora da app (seed/admin, etapa 5).
-    match /categories/{id} {
-      allow read: if true;
+    // Diretório mínimo para gestão: nome, email e data de registo. Sem telefone, morada ou foto.
+    match /userDirectory/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'displayName', 'createdAt', 'updatedAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() >= 3 && request.resource.data.displayName.size() <= 80
+        && request.resource.data.updatedAt == request.time
+        && (request.resource.data.createdAt == request.time
+            || request.resource.data.createdAt == get(/databases/$(database)/documents/users/$(uid)).data.createdAt);
+
+      allow update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'displayName', 'createdAt', 'updatedAt'])
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.email == resource.data.email
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() >= 3 && request.resource.data.displayName.size() <= 80
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if false;
+    }
+
+    // Estado da conta (ativa/suspensa): só administradores escrevem; o utilizador pode ler o seu.
+    match /userStatus/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasOnly(['disabled', 'note', 'updatedAt'])
+        && request.resource.data.disabled is bool
+        && request.resource.data.note is string && request.resource.data.note.size() <= 200
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    // Administradores: criados APENAS na consola do Firebase. Nenhum cliente (nem administrador) escreve aqui.
+    match /admins/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
       allow write: if false;
     }
 
-    // Só produtos publicados são legíveis (as consultas têm de filtrar por published == true).
+    // ---------- Catálogo ----------
+
+    function validCategory(d) {
+      return d.keys().hasOnly(['name', 'color', 'image', 'order', 'demo'])
+        && d.name is string && d.name.size() >= 2 && d.name.size() <= 60
+        && d.color is string && d.color.matches('#[0-9a-fA-F]{6}')
+        && d.image is string && (d.image == '' || validImageRef(d.image))
+        && d.order is int && d.order >= 0 && d.order <= 999;
+    }
+
+    match /categories/{id} {
+      allow read: if true;
+      allow create, update: if isAdmin() && validCategory(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    function validProduct(d) {
+      return d.keys().hasOnly(['name', 'description', 'categoryId', 'categoryName', 'price', 'salePrice', 'stock', 'images', 'variants', 'rating', 'reviewCount', 'popularity', 'featured', 'published', 'store', 'createdAt', 'updatedAt', 'demo'])
+        && d.keys().hasAll(['name', 'description', 'categoryId', 'categoryName', 'price', 'stock', 'images', 'published'])
+        && d.name is string && d.name.size() >= 3 && d.name.size() <= 120
+        && d.description is string && d.description.size() <= 2000
+        && d.categoryId is string && d.categoryName is string
+        && d.price is number && d.price > 0
+        && (!('salePrice' in d) || d.salePrice == null || (d.salePrice is number && d.salePrice > 0 && d.salePrice < d.price))
+        && d.stock is int && d.stock >= 0
+        && d.images is list && d.images.size() <= 6
+        && imageAt(d.images, 0) && imageAt(d.images, 1) && imageAt(d.images, 2)
+        && imageAt(d.images, 3) && imageAt(d.images, 4) && imageAt(d.images, 5)
+        && d.published is bool
+        && (!('featured' in d) || d.featured is bool);
+    }
+
+    // Só os publicados são visíveis ao público; administradores veem e gerem todos.
     match /products/{id} {
-      allow read: if resource.data.published == true;
-      allow write: if false;
+      allow read: if resource.data.published == true || isAdmin();
+      allow create, update: if isAdmin() && validProduct(request.resource.data);
+      allow delete: if isAdmin();
     }
 
     // Apenas o documento da Home (banners) é público.
@@ -81,8 +179,22 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Avaliações: id = {userId}_{productId} (uma por utilizador e produto). Visíveis a todos; o dono cria, edita e remove a sua.
-    // Moderação (status "hidden") e remoção por administradores chegam com o painel admin (etapa 5).
+    // Visualizações de produtos (contador por produto): utilizadores com sessão só podem somar +1.
+    match /productViews/{productId} {
+      allow read: if isAdmin();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['count', 'updatedAt'])
+        && request.resource.data.count == 1
+        && request.resource.data.updatedAt == request.time;
+      allow update: if signedIn()
+        && request.resource.data.keys().hasOnly(['count', 'updatedAt'])
+        && request.resource.data.count == resource.data.count + 1
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // ---------- Avaliações ----------
+
     function validReview(d) {
       return d.keys().hasOnly(['productId', 'userId', 'userName', 'rating', 'comment', 'photoDataUrl', 'status', 'demo', 'createdAt', 'updatedAt'])
         && d.productId is string && d.productId.size() > 0
@@ -94,11 +206,13 @@ service cloud.firestore {
         && d.updatedAt == request.time;
     }
 
+    // id = {userId}_{productId}: uma avaliação por utilizador e produto.
     match /reviews/{reviewId} {
       allow read: if resource.data.status == 'visible'
-        || (signedIn() && resource.data.userId == request.auth.uid);
+        || (signedIn() && resource.data.userId == request.auth.uid)
+        || isAdmin();
 
-      allow create: if signedIn()
+      allow create: if signedIn() && notSuspended()
         && validReview(request.resource.data)
         && reviewId == request.auth.uid + '_' + request.resource.data.productId
         && request.resource.data.userId == request.auth.uid
@@ -106,23 +220,28 @@ service cloud.firestore {
         && request.resource.data.demo == false
         && request.resource.data.createdAt == request.time;
 
-      allow update: if signedIn()
-        && resource.data.userId == request.auth.uid
-        && validReview(request.resource.data)
-        && request.resource.data.productId == resource.data.productId
-        && request.resource.data.userId == resource.data.userId
-        && request.resource.data.status == resource.data.status
-        && request.resource.data.createdAt == resource.data.createdAt;
+      allow update: if (signedIn() && notSuspended()
+          && resource.data.userId == request.auth.uid
+          && validReview(request.resource.data)
+          && request.resource.data.productId == resource.data.productId
+          && request.resource.data.userId == resource.data.userId
+          && request.resource.data.status == resource.data.status
+          && request.resource.data.createdAt == resource.data.createdAt)
+        // Moderação: o administrador só pode alterar o estado (visible/hidden)
+        || (isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+          && request.resource.data.status in ['visible', 'hidden']
+          && request.resource.data.updatedAt == request.time);
 
-      allow delete: if signedIn() && resource.data.userId == request.auth.uid;
+      allow delete: if (signedIn() && resource.data.userId == request.auth.uid) || isAdmin();
     }
 
-    // Pedidos DEMONSTRATIVOS: o dono cria (estado inicial "recebido") e lê os seus; ninguém altera pela app.
+    // ---------- Pedidos DEMONSTRATIVOS ----------
     // Os totais vêm do cliente: aceitável numa demonstração sem pagamentos. Com pagamentos reais, calcular no servidor (Functions).
     match /orders/{orderId} {
-      allow read: if signedIn() && resource.data.userId == request.auth.uid;
+      allow read: if (signedIn() && resource.data.userId == request.auth.uid) || isAdmin();
 
-      allow create: if signedIn()
+      allow create: if signedIn() && notSuspended()
         && request.resource.data.keys().hasOnly(['userId', 'number', 'items', 'subtotal', 'discount', 'delivery', 'total', 'address', 'status', 'demo', 'createdAt'])
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.number is string && request.resource.data.number.size() <= 30
@@ -138,10 +257,17 @@ service cloud.firestore {
         && request.resource.data.demo == true
         && request.resource.data.createdAt == request.time;
 
-      allow update, delete: if false;
+      // Só o administrador altera o estado (e mais nada)
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && request.resource.data.status in ['recebido', 'em_preparacao', 'enviado', 'entregue', 'cancelado']
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if false;
     }
 
-    // Notificações gerais: leitura pública. Estado de leitura: um documento por utilizador.
+    // ---------- Notificações e favoritos ----------
+
     match /notifications/{id} {
       allow read: if true;
       allow write: if false;
@@ -157,7 +283,6 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Favoritos: um documento por utilizador, só ele lê e escreve.
     match /favorites/{uid} {
       allow read: if isOwner(uid);
       allow create, update: if isOwner(uid)
@@ -168,7 +293,7 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Tudo o resto fica fechado até às etapas seguintes.
+    // Tudo o resto fica fechado.
     match /{document=**} {
       allow read, write: if false;
     }

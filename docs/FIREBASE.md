@@ -20,7 +20,7 @@ Em **Authentication → Settings → Authorized domains** adiciona o domínio on
 2. Separador **Rules** → apaga o conteúdo → cola o conteúdo de `firestore.rules` (na raiz do projeto) → **Publish**.
    Sem este passo, o perfil não grava (a app mostra "Sem permissão. As regras do Firestore podem ainda não estar publicadas.").
 
-**Sempre que o `firestore.rules` mudar numa nova versão, volta a colar e publicar.** Nas etapas 3 e 4 foram acrescentadas as regras do catálogo, favoritos, avaliações, pedidos, notificações e moradas.
+**Sempre que o `firestore.rules` mudar numa nova versão, volta a colar e publicar.** Nas etapas 3 a 5 foram acrescentadas as regras do catálogo, favoritos, avaliações, pedidos, notificações e moradas.
 
 O que as regras fazem hoje:
 - Cada utilizador só lê e escreve o **seu** documento `users/{uid}`.
@@ -65,7 +65,10 @@ Coleção `users`, documento `{uid}`:
 | `profileCompleted` | boolean | `true` depois da etapa de conclusão |
 | `createdAt`, `updatedAt` | timestamp | definidos pelo servidor |
 
-## 6. Catálogo
+## 6. Administradores
+Ver `docs/ADMIN.md`: o primeiro administrador cria-se na consola (coleção `admins`, ID = UID). Volta a publicar o `firestore.rules` (mudou na etapa 5).
+
+## 6b. Catálogo
 Para gravar os produtos de demonstração no Firestore (workflow do GitHub), ver `docs/DADOS_DEMO.md`.
 
 ## 7. Spark → Blaze

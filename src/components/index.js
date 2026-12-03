@@ -27,3 +27,4 @@ export { SectionHeader } from './SectionHeader/SectionHeader';
 export { ProductGrid, ProductGridSkeleton } from './ProductGrid/ProductGrid';
 export { DemoNotice } from './DemoNotice/DemoNotice';
 export { TextArea } from './TextArea/TextArea';
+export { Select } from './Select/Select';

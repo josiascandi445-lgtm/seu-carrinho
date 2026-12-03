@@ -13,6 +13,7 @@ import { useProductActions } from '../hooks/useProductActions';
 import { friendlyError } from '../services/authService';
 import { deleteReview, fetchMyReview, fetchReviews, saveReview, summarize } from '../services/reviewService';
 import { haptics } from '../services/haptics';
+import { recordProductView } from '../services/viewsService';
 import { discountPercent, formatKz } from '../utils/format';
 import { effectivePrice } from '../utils/catalogFilters';
 import { ReviewSheet } from './product/ReviewSheet';
@@ -56,6 +57,11 @@ export default function ProductPage({ params }) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.id]);
+
+  // Visualização (para o painel admin)
+  useEffect(() => {
+    recordProductView(params.id, signedIn);
+  }, [params.id, signedIn]);
 
   // A avaliação do próprio utilizador (para editar em vez de criar outra)
   useEffect(() => {
@@ -254,7 +260,8 @@ export default function ProductPage({ params }) {
           </div>
         </div>
 
-        {signedIn && (
+        {signedIn && auth.suspended && <p className={styles.muted}>A tua conta está suspensa: não podes avaliar produtos.</p>}
+        {signedIn && !auth.suspended && (
           <Button variant="soft" size="sm" className={styles.rate} onClick={() => setReviewOpen(true)}>
             {myReview ? 'Editar a tua avaliação' : 'Escrever avaliação'}
           </Button>

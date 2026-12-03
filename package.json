@@ -1,7 +1,7 @@
 {
   "name": "seu-carrinho",
   "private": true,
-  "version": "0.4.0",
+  "version": "0.5.0",
   "type": "module",
   "description": "Seu Carrinho — aplicativo mobile de compras (demonstração comercial Bug Shop)",
   "engines": {
