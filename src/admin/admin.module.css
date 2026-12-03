@@ -1,0 +1,137 @@
+/* Estilos partilhados pelas páginas do painel */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 14px;
+  padding: 16px;
+  border-radius: var(--r-m);
+  background: var(--surface);
+}
+
+.heading {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.note {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  --press-scale: 0.99;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  border-radius: var(--r-m);
+  background: var(--surface);
+  text-align: left;
+}
+
+.thumb {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.rowText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rowTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.rowMeta {
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.chips {
+  display: flex;
+  gap: 8px;
+  margin: 12px -16px 4px;
+  padding: 0 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.chips::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  flex: none;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.chipOn {
+  background: var(--ink);
+  color: var(--on-ink);
+  box-shadow: none;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.fab {
+  position: absolute;
+  right: 20px;
+  bottom: calc(24px + var(--sab));
+  z-index: 5;
+  box-shadow: var(--shadow-float);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.dangerLink {
+  align-self: center;
+  padding: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--danger);
+}

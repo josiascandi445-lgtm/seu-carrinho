@@ -1,0 +1,31 @@
+.statuses { display: flex; flex-direction: column; gap: 6px; }
+
+.status {
+  --press-scale: 0.99;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.on { background: var(--accent-soft); font-weight: 700; box-shadow: inset 0 0 0 2px var(--accent-press); }
+.cancel.on { background: var(--danger-soft); box-shadow: inset 0 0 0 2px var(--danger); color: var(--danger); }
+.status:disabled { opacity: 0.7; }
+
+.spin {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: spin 700ms linear infinite;
+}
+
+.address { font-size: 15px; line-height: 1.5; }

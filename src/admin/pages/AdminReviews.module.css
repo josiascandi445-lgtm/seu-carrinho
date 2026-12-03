@@ -1,0 +1,7 @@
+.review { gap: 8px; }
+.hidden { opacity: 0.75; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.text { font-size: 14px; line-height: 1.45; }
+.photo { width: 96px; height: 96px; border-radius: 12px; object-fit: cover; }
+.demo { align-self: flex-start; padding: 2px 8px; border-radius: 6px; background: var(--surface-2); color: var(--text-2); font-size: 11px; font-weight: 600; }
+.actions { display: flex; gap: 10px; margin-top: 4px; }
